@@ -143,6 +143,28 @@ const art: Record<string, React.ReactNode> = {
     <Arrow x={66} y={50} />
     <Slide x={96} y={26} />
   </>),
+  pdfmerge: (<>
+    <g className={`${T} group-hover:translate-x-1`}><Doc x={8} y={14} label="PDF" /></g>
+    <g className={`${T} group-hover:translate-x-1`}><Doc x={8} y={44} label="PDF" /></g>
+    <Arrow x={56} y={50} />
+    <g className={`${T} group-hover:-translate-x-1`}><Doc x={104} y={22} label="PDF" /></g>
+  </>),
+  pdfsplit: (<>
+    <g className={`${T} group-hover:translate-x-1`}><Doc x={10} y={22} label="PDF" /></g>
+    <Arrow x={56} y={50} />
+    <g className={`${T} group-hover:-translate-y-1`}><Doc x={96} y={8} label="PDF" /></g>
+    <g className={`${T} group-hover:translate-y-1`}><Doc x={96} y={46} label="PDF" /></g>
+  </>),
+  pdf2img: (<>
+    <g className={`${T} group-hover:-translate-x-1`}><Doc x={14} y={22} label="PDF" /></g>
+    <Arrow x={62} y={50} />
+    <Photo x={100} y={28} />
+  </>),
+  compress: (<>
+    <g className={`${T} group-hover:scale-90`}><Doc x={14} y={16} label="PDF" /></g>
+    <Arrow x={62} y={50} />
+    <g className={`${T} group-hover:scale-110`}><Doc x={108} y={34} label="PDF" /></g>
+  </>),
 };
 
 export const CardArt: React.FC<{ id: string }> = ({ id }) => (

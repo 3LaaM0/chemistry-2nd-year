@@ -208,7 +208,7 @@ export default function ChemistryAssistantPage() {
             </button>
             {(() => {
               const def = TOOLS.find((t) => t.id === activeTool);
-              if (def?.section === 'utility') return <UtilityTool kind={activeTool as UtilKind} lang={lang} />;
+              if (def?.section === 'utility') return <UtilityTool key={activeTool} kind={activeTool as UtilKind} lang={lang} />;
               if (activeTool === 'planner') return <PlannerTool lang={lang} />;
               if (!apiKey) return (
                 <div className="engine-connect-section py-2">

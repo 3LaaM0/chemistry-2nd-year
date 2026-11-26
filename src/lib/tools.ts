@@ -18,7 +18,11 @@ export const TOOLS: ToolDef[] = [
   { id: 'lab', section: 'main', icon: 'microscope', ar: 'مساعد السكاشن والعملي', en: 'Section & Lab Assistant', descAr: 'صوّر العينة وخد التعرف والتصنيف العلمي وتعليق كراسة العملي.', descEn: 'Photograph a sample for identification, classification and lab comments.', needsKey: true },
   { id: 'flashcards', section: 'main', icon: 'cards', ar: 'البطاقات الذكية', en: 'Smart Flashcards', descAr: 'بطاقات مراجعة تنقلب مع تعليم الصعب لإعادة مراجعته.', descEn: 'Flip cards with hard-card marking for re-review.', needsKey: true },
   { id: 'planner', section: 'main', icon: 'calendar', ar: 'مُخطط جدول المذاكرة', en: 'Study Schedule Planner', descAr: 'جدول يومي واقعي لحد الامتحانات مع تشيك للمتابعة. بدون مفتاح.', descEn: 'A realistic daily plan up to your exams with checkboxes. No key needed.', needsKey: false },
-  { id: 'pdf2ppt', section: 'utility', icon: 'ppt', ar: 'PDF إلى PowerPoint', en: 'PDF to PowerPoint', descAr: 'كل صفحة تبقى شريحة.', descEn: 'Each page becomes a slide.', needsKey: false },
+  { id: 'pdf2ppt', section: 'utility', icon: 'ppt', ar: 'PDF إلى PowerPoint', en: 'PDF to PowerPoint', descAr: 'كل صفحة تبقى شريحة بنفس الوضوح.', descEn: 'Each page becomes a slide.', needsKey: false },
   { id: 'img2pdf', section: 'utility', icon: 'pdf', ar: 'صور إلى PDF', en: 'Images to PDF', descAr: 'اجمع صور كتير في ملف PDF واحد.', descEn: 'Combine images into one PDF.', needsKey: false },
   { id: 'img2ppt', section: 'utility', icon: 'ppt', ar: 'صور إلى PowerPoint', en: 'Images to PowerPoint', descAr: 'كل صورة تبقى شريحة.', descEn: 'Each image becomes a slide.', needsKey: false },
+  { id: 'pdfmerge', section: 'utility', icon: 'pdf', ar: 'دمج ملفات PDF', en: 'Merge PDFs', descAr: 'ادمج أكتر من ملف في ملف واحد بعد الترتيب.', descEn: 'Merge several PDFs into one after ordering.', needsKey: false },
+  { id: 'pdfsplit', section: 'utility', icon: 'pdf', ar: 'تقسيم ملف PDF', en: 'Split PDF', descAr: 'استخرج صفحات محددة أو قسّم الملف لأجزاء.', descEn: 'Extract a page range or split into parts.', needsKey: false },
+  { id: 'pdf2img', section: 'utility', icon: 'pdf', ar: 'PDF إلى صور', en: 'PDF to images', descAr: 'حوّل صفحات الـ PDF لصور JPG أو PNG.', descEn: 'Turn PDF pages into JPG or PNG.', needsKey: false },
+  { id: 'compress', section: 'utility', icon: 'pdf', ar: 'ضغط الصور و PDF', en: 'Compress images and PDF', descAr: 'صغّر الحجم وشوف قبل وبعد.', descEn: 'Shrink files and see before and after.', needsKey: false },
 ];
