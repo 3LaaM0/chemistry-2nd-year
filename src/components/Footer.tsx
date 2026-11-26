@@ -30,9 +30,9 @@ export const Footer: React.FC<FooterProps> = ({ lang }) => {
     },
     {
       name: 'S7lp',
-      label: '@s7lpmo',
-      title: lang === 'ar' ? 'تواصل عبر تليجرام: @s7lpmo' : 'Telegram: @s7lpmo',
-      href: 'https://t.me/s7lpmo',
+      label: '@s7lpmoz',
+      title: lang === 'ar' ? 'تواصل عبر تليجرام: @s7lpmoz' : 'Telegram: @s7lpmoz',
+      href: 'https://t.me/s7lpmoz',
       bgClass: 'bg-gradient-to-r from-[#24A1DE] to-[#0ea5e9] hover:brightness-105 shadow-sky-500/30',
       renderIcon: (sizeClass: string) => (
         <svg className={`${sizeClass} fill-white`} viewBox="0 0 24 24">

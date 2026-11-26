@@ -21,5 +21,4 @@ export const TOOLS: ToolDef[] = [
   { id: 'pdf2ppt', section: 'utility', icon: 'ppt', ar: 'PDF إلى PowerPoint', en: 'PDF to PowerPoint', descAr: 'كل صفحة تبقى شريحة.', descEn: 'Each page becomes a slide.', needsKey: false },
   { id: 'img2pdf', section: 'utility', icon: 'pdf', ar: 'صور إلى PDF', en: 'Images to PDF', descAr: 'اجمع صور كتير في ملف PDF واحد.', descEn: 'Combine images into one PDF.', needsKey: false },
   { id: 'img2ppt', section: 'utility', icon: 'ppt', ar: 'صور إلى PowerPoint', en: 'Images to PowerPoint', descAr: 'كل صورة تبقى شريحة.', descEn: 'Each image becomes a slide.', needsKey: false },
-  { id: 'vidcompress', section: 'utility', icon: 'video', ar: 'ضغط حجم الفيديو', en: 'Video Compressor', descAr: 'صغّر حجم الفيديو على جهازك.', descEn: 'Shrink video size on your device.', needsKey: false },
 ];

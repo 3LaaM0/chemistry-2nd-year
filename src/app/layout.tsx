@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-transparent text-[#0f172a] dark:text-[#f8fafc] antialiased selection:bg-cyan-400/30 selection:text-slate-900 dark:selection:text-white transition-colors duration-300">
         {children}
+        <Analytics />
       </body>
     </html>
   );

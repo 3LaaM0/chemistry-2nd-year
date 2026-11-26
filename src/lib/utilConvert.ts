@@ -76,23 +76,3 @@ export async function pdfToPptx(file: File, onProgress?: (done: number, total: n
   }
   return buildPptx(ims);
 }
-
-// ffmpeg.wasm (core is fetched only when this tool is used).
-export async function compressVideo(file: File, opt: { height: number; crf: number }, onProgress: (p: number) => void, onStatus: (s: string) => void): Promise<Blob> {
-  const { getFFmpeg } = await import('./audioCompressor');
-  onStatus('load');
-  const ff = await getFFmpeg();
-  const cb = ({ progress }: { progress?: number }) => { if (typeof progress === 'number') onProgress(Math.max(0, Math.min(1, progress))); };
-  ff.on('progress', cb);
-  onStatus('run');
-  try {
-    await ff.writeFile('vin', new Uint8Array(await file.arrayBuffer()));
-    const code = await ff.exec(['-i', 'vin', '-vf', `scale=-2:min(${opt.height}\\,ih)`, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', String(opt.crf), '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', '-y', 'vout.mp4']);
-    if (code) throw new Error('FFMPEG_FAIL');
-    const data = await ff.readFile('vout.mp4');
-    return new Blob([data as unknown as BlobPart], { type: 'video/mp4' });
-  } finally {
-    ff.off?.('progress', cb);
-    try { await ff.deleteFile('vin'); await ff.deleteFile('vout.mp4'); } catch { /* ignore */ }
-  }
-}

@@ -1,28 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileAudio, ListChecks, BookA, Microscope, Layers, CalendarDays, Presentation, FileImage, Film, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Language } from '@/lib/i18n';
 import { TOOLS, ToolDef } from '@/lib/tools';
+import { CardArt } from '@/components/CardArt';
+import { MoleculeHero } from '@/components/MoleculeHero';
 
 interface Props {
   lang: Language;
   onOpen: (toolId: string) => void;
 }
 
-const ICONS: Record<string, React.ElementType> = { audio: FileAudio, quiz: ListChecks, book: BookA, microscope: Microscope, cards: Layers, calendar: CalendarDays, ppt: Presentation, pdf: FileImage, video: Film };
 
 export const ToolsHome: React.FC<Props> = ({ lang, onOpen }) => {
   const ar = lang === 'ar';
-  const [filter, setFilter] = useState<'all' | 'ai' | 'util'>('all');
+  const [dark, setDark] = useState(false);
+  React.useEffect(() => { const f = () => setDark(document.documentElement.classList.contains('dark')); f(); const o = new MutationObserver(f); o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); return () => o.disconnect(); }, []);
   const Arrow = ar ? ChevronLeft : ChevronRight;
-  const PHOTO: Record<string, [string, string]> = {
-    lecture: ['t2', 'center 30%'], quiz: ['t3', 'center 60%'], glossary: ['t1', 'center 50%'], lab: ['t4', 'center 70%'], flashcards: ['t3', 'center 20%'], planner: ['t2', 'center 80%'],
-    pdf2ppt: ['t1', 'center 20%'], img2pdf: ['t4', 'center 30%'], img2ppt: ['t3', 'center 80%'], vidcompress: ['t2', 'center 55%'],
-  };
+  const COL: Record<string, string> = { lecture: '#0f766e', quiz: '#d97706', glossary: '#4f46e5', lab: '#15803d', flashcards: '#e11d48', planner: '#0369a1', pdf2ppt: '#ea580c', img2pdf: '#7c3aed', img2ppt: '#be185d' };
   const card = (tool: ToolDef) => {
-    const Icon = ICONS[tool.icon] || FileAudio;
-    const [img, pos] = PHOTO[tool.id] || ['t1', 'center'];
     return (
       <button
         key={tool.id}
@@ -31,11 +28,8 @@ export const ToolsHome: React.FC<Props> = ({ lang, onOpen }) => {
         onClick={() => onOpen(tool.id)}
         className="glass-card text-start rounded-xl border overflow-hidden hover:border-teal-500 transition-colors cursor-pointer group flex flex-col"
       >
-        <span className="relative block h-32 sm:h-36 w-full" style={{ backgroundImage: `url('/${img}.jpg')`, backgroundSize: 'cover', backgroundPosition: pos }}>
-          <span className="absolute inset-0 bg-black/25" />
-          <span className="absolute bottom-2.5 start-2.5 w-9 h-9 rounded-lg bg-white/95 dark:bg-black/70 flex items-center justify-center">
-            <Icon className="w-[18px] h-[18px] text-teal-700 dark:text-teal-300" />
-          </span>
+        <span className="relative block h-36 sm:h-40 w-full p-4 overflow-hidden" style={{ background: COL[tool.id] || '#0f766e', ['--c' as string]: COL[tool.id] || '#0f766e' }}>
+          <CardArt id={tool.id} />
         </span>
         <span className="block p-3.5 space-y-1">
           <span className="flex items-center justify-between gap-2">
@@ -47,20 +41,17 @@ export const ToolsHome: React.FC<Props> = ({ lang, onOpen }) => {
       </button>
     );
   };
-  const pill = (id: 'all' | 'ai' | 'util', label: string) => (
-    <button key={id} type="button" onClick={() => setFilter(id)} className={`px-4 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${filter === id ? 'bg-teal-700 border-teal-700 text-white' : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500'}`}>{label}</button>
-  );
-  const main = TOOLS.filter((t) => t.section === 'main' && (filter === 'all' || (filter === 'ai' && t.needsKey) || (filter === 'util' && !t.needsKey)));
-  const util = TOOLS.filter((t) => t.section === 'utility' && (filter === 'all' || filter === 'util'));
+  const main = TOOLS.filter((t) => t.section === 'main');
+  const util = TOOLS.filter((t) => t.section === 'utility');
   return (
     <div className="max-w-6xl mx-auto py-2 space-y-5">
-      <div className="relative overflow-hidden rounded-xl h-52 sm:h-72 flex items-end" style={{ backgroundImage: "linear-gradient(180deg, rgba(8,30,30,.15) 0%, rgba(8,30,30,.78) 100%), url('/hero-lab.jpg')", backgroundSize: 'cover', backgroundPosition: 'center 35%' }}>
-        <div className="p-5 sm:p-8 space-y-1 text-white">
-          <h2 className="text-3xl sm:text-5xl font-extrabold leading-tight">{ar ? 'أدوات كلية العلوم' : 'Faculty of Science Tools'}</h2>
-          <p className="text-xs sm:text-sm text-white/85">{ar ? 'اختار الأداة اللي محتاجها وابدأ.' : 'Pick a tool to get started.'}</p>
+      <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#141819] h-64 sm:h-72">
+        <MoleculeHero dark={dark} hint={ar ? 'اسحب الذرات • اضغط على فراغ لإضافة ذرة • ضغطتين على ذرة لحذفها' : 'Drag atoms • tap empty space to add one • double-tap an atom to remove it'} />
+        <div className="absolute top-0 start-0 p-5 sm:p-8 space-y-1 pointer-events-none max-w-[60%]">
+          <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight text-slate-900 dark:text-white">{ar ? 'أدوات كلية العلوم' : 'Faculty of Science Tools'}</h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">{ar ? 'اختار الأداة اللي محتاجها وابدأ.' : 'Pick a tool to get started.'}</p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">{pill('all', ar ? 'الكل' : 'All')}{pill('ai', ar ? 'بالذكاء الاصطناعي' : 'AI tools')}{pill('util', ar ? 'بدون مفتاح' : 'No key needed')}</div>
       {main.length > 0 && <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{main.map((t) => card(t))}</div>}
       {util.length > 0 && (
         <div className="space-y-3 pt-2">

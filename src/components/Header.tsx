@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
           {/* Telegram Button */}
           <a
-            href="https://t.me/s7lpmo"
+            href="https://t.me/s7lpmoz"
             target="_blank"
             rel="noopener noreferrer"
             title={t.telegram}
