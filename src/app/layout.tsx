@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://3loom-azhar.vercel.app"),
   openGraph: {
     title: "Science",
-    description: "ملخصات محاضرات كلية العلوم بالذكاء الاصطناعي",
+    description: "ملخصات محاضرات كلية العلوم",
     siteName: "Science",
     locale: "ar_EG",
     type: "website",
