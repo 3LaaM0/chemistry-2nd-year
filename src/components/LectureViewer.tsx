@@ -230,7 +230,7 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
                   </span>
                 </h3>
                 <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400">
-                  عدّل الملزمة أو رتّب المركبات والأحماض والقوانين في جداول بضغطة زر من موبايلك في الجامعة بدون الحاجة للكمبيوتر
+                  اطلب أي تعديل على الملزمة (اختصار، شرح أكثر، جداول، أسئلة) بضغطة زر من موبايلك
                 </p>
               </div>
             </div>
@@ -243,12 +243,12 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
               disabled={isAiRefining}
               onClick={() =>
                 handleRunAiRefiner(
-                  'قم بمراجعة الوثيقة بالكامل، وصحح جميع أسماء المركبات الكيميائية والأحماض والقواعد والأدلة باللغة العربية والإنجليزية وصيغها الكيميائية السليمة، وضع جميع المركبات والأحماض والقوانين والعلاقات الرياضية في جداول Markdown منظمة ومرتبة وكاملة بدون أي رموز غريبة أو علامات دولار، مع الحفاظ على كامل الشرح والتفاصيل.'
+                  "قم بمراجعة الوثيقة بالكامل، ورتب المعلومات المهمة (التعريفات والمصطلحات والقوانين والمقارنات وأي بيانات قابلة للتنظيم) في جداول Markdown منظمة ومرتبة وكاملة بدون أي رموز غريبة أو علامات دولار، مع الحفاظ على كامل الشرح والتفاصيل."
                 )
               }
               className="shrink-0 sm:shrink-initial px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-[#101314] text-slate-900 dark:text-white border border-[#d4a373]/40 hover:border-[#d4a373] hover:bg-[#d4a373]/15 transition-all cursor-pointer disabled:opacity-50"
             >
-              🧪 وضع كل المركبات والأحماض والقوانين في جداول صحيحة ومرتبة
+              📋 رتّب المعلومات المهمة في جداول مرتبة
             </button>
 
             <button
@@ -256,12 +256,12 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
               disabled={isAiRefining}
               onClick={() =>
                 handleRunAiRefiner(
-                  'أضف في نهاية الوثيقة جدولاً مرجعياً شاملاً يجمع كل القوانين والعلاقات الرياضية ووحدات القياس والمسائل التي وردت في المحاضرة بالكلمات وبالرموز الواضحة مرتبة تحت بعضها، وجدولاً آخر يجمع كل المركبات والأحماض والأدلة بأسمائها الصحيحة وصيغها الكيميائية، مع الحفاظ على كامل نص المحاضرة.'
+                  "قم بتوسيع الشرح في جميع فقرات الوثيقة وإضافة المزيد من التوضيح والأمثلة والخطوات المرتبة، مع الحفاظ على كل المحتوى الحالي وتنسيق الجداول والمصطلحات العلمية بدقة."
                 )
               }
               className="shrink-0 sm:shrink-initial px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-[#101314] text-slate-900 dark:text-white border border-[#d4a373]/40 hover:border-[#d4a373] hover:bg-[#d4a373]/15 transition-all cursor-pointer disabled:opacity-50"
             >
-              📐 تجميع القوانين والوحدات والمسائل في جدول كامل
+              📖 وسّع الشرح وأضف أمثلة وتفاصيل أكثر
             </button>
 
             <button
@@ -269,13 +269,40 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
               disabled={isAiRefining}
               onClick={() =>
                 handleRunAiRefiner(
-                  'قم بتوسيع الشرح في جميع فقرات الوثيقة وإضافة المزيد من التوضيح والأمثلة التفصيلية والخطوات المرتبة بحيث تكون الملزمة شاملة ومفصلة لأقصى درجة ممكنة، مع تنسيق الجداول والمصطلحات العلمية بدقة.'
+                  "اكتب في نهاية الوثيقة قسماً بعنوان ملخص المراجعة السريعة يجمع أهم النقاط في قوائم قصيرة ومركزة، مع الحفاظ على كامل نص الوثيقة كما هو."
                 )
               }
               className="shrink-0 sm:shrink-initial px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-[#101314] text-slate-900 dark:text-white border border-[#d4a373]/40 hover:border-[#d4a373] hover:bg-[#d4a373]/15 transition-all cursor-pointer disabled:opacity-50"
             >
-              📖 توسيع الشرح وإضافة تفاصيل وأمثلة أكثر
+              ✂️ اختصرها في نقاط سريعة للمراجعة
             </button>
+
+            <button
+              type="button"
+              disabled={isAiRefining}
+              onClick={() =>
+                handleRunAiRefiner(
+                  "أضف في نهاية الوثيقة قسماً بعنوان أسئلة المراجعة يحتوي على أسئلة متنوعة (اختيار من متعدد وصح وخطأ وأسئلة مقالية) مع الإجابات النموذجية، مبنية فقط على محتوى المحاضرة، مع الحفاظ على كامل نص الوثيقة."
+                )
+              }
+              className="shrink-0 sm:shrink-initial px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-[#101314] text-slate-900 dark:text-white border border-[#d4a373]/40 hover:border-[#d4a373] hover:bg-[#d4a373]/15 transition-all cursor-pointer disabled:opacity-50"
+            >
+              ❓ حوّلها لأسئلة وإجابات
+            </button>
+
+            <button
+              type="button"
+              disabled={isAiRefining}
+              onClick={() =>
+                handleRunAiRefiner(
+                  "أعد صياغة الأجزاء المعقدة بلغة أبسط وأوضح مع الحفاظ على المصطلحات العلمية بالإنجليزية بجانب العربية، ومن غير حذف أي معلومة."
+                )
+              }
+              className="shrink-0 sm:shrink-initial px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-[#101314] text-slate-900 dark:text-white border border-[#d4a373]/40 hover:border-[#d4a373] hover:bg-[#d4a373]/15 transition-all cursor-pointer disabled:opacity-50"
+            >
+              💡 بسّط الصياغة لتكون أسهل في الفهم
+            </button>
+
           </div>
 
           {/* Custom Chat Instruction Input */}
@@ -290,7 +317,7 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
                   handleRunAiRefiner(aiPrompt);
                 }
               }}
-              placeholder="أو اكتب أي تعديل تريده هنا (مثال: رتب القوانين في جدول، صحح أسماء المركبات، زود مسائل محلولة)..."
+              placeholder="أو اكتب أي تعديل تريده هنا (مثال: اختصر الجزء التاني، زوّد أمثلة، اعمل جدول مقارنة)..."
               className="flex-1 bg-white dark:bg-[#101314] text-xs text-slate-900 dark:text-white placeholder-[#a69280] dark:placeholder-[#716152] rounded-xl sm:rounded-2xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-[#d4a373]"
             />
             <button
