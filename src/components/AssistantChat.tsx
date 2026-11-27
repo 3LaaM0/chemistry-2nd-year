@@ -172,11 +172,10 @@ export default function AssistantChat() {
     setOwnKey(k);
     setKeyDraft('');
     setPhase('idle');
-    // لو كان فيه سؤال اتسأل ومحصلش رد، بنكمّل من نفس النقطة بنفس المحادثة
-    const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
-    if (lastUser) {
-      const history = msgs.slice(0, msgs.lastIndexOf(lastUser));
-      void ask(lastUser.text, history, k);
+    // لو آخر رسالة سؤال ومحصلش عليه رد (حد المفتاح خلص)، بنكمّل من نفس النقطة
+    const last = msgs[msgs.length - 1];
+    if (last && last.role === 'user') {
+      void ask(last.text, msgs.slice(0, msgs.length - 1), k);
     }
   };
 
