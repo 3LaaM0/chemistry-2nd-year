@@ -13,8 +13,10 @@ export const metadata: Metadata = {
     locale: "ar_EG",
     type: "website",
   },
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/favicon.ico" }, { url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180" }],
   },
   appleWebApp: {
     capable: true,

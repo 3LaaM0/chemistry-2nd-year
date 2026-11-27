@@ -18,6 +18,7 @@ import { PlannerTool } from '@/components/tools/PlannerTool';
 import { UtilityTool, UtilKind } from '@/components/tools/UtilityTools';
 import { TOOLS } from '@/lib/tools';
 import { Footer } from '@/components/Footer';
+import { InstallApp } from '@/components/InstallApp';
 import { 
   getSavedApiKey, 
   saveApiKey, 
@@ -281,6 +282,7 @@ export default function ChemistryAssistantPage() {
 
       {/* 3. Footer */}
       <Footer lang={lang} />
+      <InstallApp lang={lang} />
 
       {/* 4. Modals */}
       <VideoGuideModal
