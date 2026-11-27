@@ -3,15 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSavedApiKey, saveApiKey, clearApiKey } from '@/lib/storage';
 import { buildSiteContext, looksLikeSiteQuestion } from '@/lib/assistant/knowledge';
-import {
-  buildGeminiPayload,
-  DEFAULT_MODEL,
-  GEMINI_ENDPOINT,
-  type ChatTurn,
-} from '@/lib/assistant/prompt';
+import { buildGeminiPayload, DEFAULT_MODEL, GEMINI_ENDPOINT, type ChatTurn } from '@/lib/assistant/prompt';
 
+// الشات بيشتغل بمفتاح Gemini بتاع الطالب نفسه، زي باقي أدوات الموقع.
+// مفيش أي مفتاح مشترك ولا سيرفر: الطلب بيروح من المتصفح لـ Google مباشرة.
 type Msg = ChatTurn & { id: string; scope?: 'site' | 'study' };
-type Phase = 'idle' | 'need_key' | 'limit' | 'error';
+type Phase = 'idle' | 'need_key' | 'key_limit' | 'key_invalid' | 'error';
 
 const HISTORY_KEY = 'science_assistant_history';
 const MODEL = DEFAULT_MODEL;
@@ -52,11 +49,12 @@ export default function AssistantChat() {
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMsgs(loadHistory());
-    setOwnKey(getSavedApiKey());
+    const saved = getSavedApiKey();
+    setOwnKey(saved);
+    if (!saved) setPhase('need_key');
     const seen = localStorage.getItem('science_assistant_seen');
     if (seen) setShowHint(false);
   }, []);
@@ -88,104 +86,93 @@ export default function AssistantChat() {
     }
   };
 
-  const ask = useCallback(
-    async (question: string, history: Msg[], key: string | null) => {
-      const q = question.trim();
-      if (!q) return;
-      setBusy(true);
-      setPhase('idle');
+  const ask = useCallback(async (question: string, history: Msg[], key: string | null) => {
+    const q = question.trim();
+    if (!q) return;
+    if (!key) {
+      setPhase('need_key');
+      return;
+    }
+    setBusy(true);
+    setPhase('idle');
 
-      const turns: ChatTurn[] = [...history, { role: 'user', text: q }].map((m) => ({
-        role: m.role,
-        text: m.text,
-      }));
-      const scope = looksLikeSiteQuestion(q) ? 'site' : 'study';
+    const turns: ChatTurn[] = [...history, { role: 'user', text: q }].map((m) => ({
+      role: m.role,
+      text: m.text,
+    }));
+    const scope = looksLikeSiteQuestion(q) ? 'site' : 'study';
 
-      try {
-        let answer = '';
+    try {
+      const res = await fetch(`${GEMINI_ENDPOINT(MODEL)}?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildGeminiPayload(turns, buildSiteContext(q))),
+      });
 
-        if (key) {
-          // مفتاح الطالب: الطلب بيروح من المتصفح لـ Google مباشرة، زي باقي أدوات الموقع.
-          const res = await fetch(`${GEMINI_ENDPOINT(MODEL)}?key=${encodeURIComponent(key)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(buildGeminiPayload(turns, buildSiteContext(q))),
-          });
-          if (res.status === 429) {
-            setPhase('limit');
-            return;
-          }
-          if (res.status === 400 || res.status === 403) {
-            setPhase('need_key');
-            return;
-          }
-          if (!res.ok) {
-            setPhase('error');
-            return;
-          }
-          const data = await res.json();
-          answer = (data?.candidates?.[0]?.content?.parts || [])
-            .map((p: { text?: string }) => p.text || '')
-            .join('\n')
-            .trim();
-        } else {
-          const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: turns }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (data.status === 'no_key') {
-            setPhase('need_key');
-            return;
-          }
-          if (data.status === 'limit') {
-            setPhase('limit');
-            return;
-          }
-          if (data.status !== 'ok' || !data.answer) {
-            setPhase('error');
-            return;
-          }
-          answer = data.answer;
-        }
-
-        if (!answer) {
-          setPhase('error');
-          return;
-        }
-
-        setMsgs((prev) => {
-          const next = [...prev, { id: uid(), role: 'assistant' as const, text: answer, scope }];
-          saveHistory(next);
-          return next;
-        });
-      } catch {
-        setPhase('error');
-      } finally {
-        setBusy(false);
+      if (res.status === 429) {
+        setPhase('key_limit');
+        return;
       }
-    },
-    []
-  );
+      if (res.status === 400 || res.status === 403) {
+        setPhase('key_invalid');
+        return;
+      }
+      if (!res.ok) {
+        setPhase('error');
+        return;
+      }
+
+      const data = await res.json();
+      const answer: string = (data?.candidates?.[0]?.content?.parts || [])
+        .map((p: { text?: string }) => p.text || '')
+        .join('\n')
+        .trim();
+
+      if (!answer) {
+        setPhase('error');
+        return;
+      }
+
+      setMsgs((prev) => {
+        const next = [...prev, { id: uid(), role: 'assistant' as const, text: answer, scope }];
+        saveHistory(next);
+        return next;
+      });
+    } catch {
+      setPhase('error');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const pushUser = (text: string) => {
+    const withUser: Msg[] = [...msgs, { id: uid(), role: 'user', text }];
+    setMsgs(withUser);
+    saveHistory(withUser);
+  };
 
   const send = () => {
     const q = input.trim();
     if (!q || busy) return;
-    const withUser: Msg[] = [...msgs, { id: uid(), role: 'user', text: q }];
-    setMsgs(withUser);
-    saveHistory(withUser);
     setInput('');
+    pushUser(q);
     void ask(q, msgs, ownKey);
   };
 
-  const useOwnKey = () => {
+  const sendChip = (c: string) => {
+    if (busy) return;
+    pushUser(c);
+    void ask(c, msgs, ownKey);
+  };
+
+  const useThisKey = () => {
     const k = keyDraft.trim();
     if (k.length < 10) return;
     saveApiKey(k);
     setOwnKey(k);
     setKeyDraft('');
     setPhase('idle');
+    // لو كان فيه سؤال اتسأل ومحصلش رد، بنكمّل من نفس النقطة بنفس المحادثة
     const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
     if (lastUser) {
       const history = msgs.slice(0, msgs.lastIndexOf(lastUser));
@@ -196,14 +183,72 @@ export default function AssistantChat() {
   const forgetKey = () => {
     clearApiKey();
     setOwnKey(null);
-    setPhase('idle');
+    setPhase('need_key');
   };
 
   const clearChat = () => {
     setMsgs([]);
     saveHistory([]);
-    setPhase('idle');
+    setPhase(ownKey ? 'idle' : 'need_key');
   };
+
+  const keyCard = (phase === 'need_key' || phase === 'key_limit' || phase === 'key_invalid') && (
+    <div className="rounded-2xl border border-amber-700/60 bg-[#1b1607] p-3">
+      <div className="text-[12.5px] font-bold text-amber-400">
+        {phase === 'key_limit'
+          ? 'مفتاحك وصل لحد الاستخدام'
+          : phase === 'key_invalid'
+            ? 'المفتاح مش مقبول'
+            : 'شغّل المساعد بمفتاح Gemini بتاعك'}
+      </div>
+      <p className="mt-1 text-[11.5px] leading-6 text-stone-300">
+        {phase === 'key_limit'
+          ? 'تقدر تحط مفتاح تاني وتكمّل نفس المحادثة من نفس المكان، وكل اللي فات محفوظ.'
+          : phase === 'key_invalid'
+            ? 'اتأكد إن المفتاح متنسخش كامل، أو اعمل مفتاح جديد من نفس الصفحة.'
+            : 'المساعد بيشتغل بمفتاحك انت، وبيتخزن على جهازك بس.'}
+      </p>
+      <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11.5px] leading-6 text-stone-300">
+        <li>
+          افتح{' '}
+          <a
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noreferrer"
+            className="text-teal-300 underline decoration-teal-300/40"
+          >
+            aistudio.google.com/apikey
+          </a>{' '}
+          وسجّل بحساب جوجل.
+        </li>
+        <li>اضغط «Create API key» وانسخ المفتاح.</li>
+        <li>الصقه هنا واضغط تشغيل.</li>
+      </ol>
+      <div className="mt-2 flex gap-1.5">
+        <input
+          type="password"
+          value={keyDraft}
+          onChange={(e) => setKeyDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') useThisKey();
+          }}
+          placeholder="الصق المفتاح هنا"
+          aria-label="مفتاح Gemini"
+          className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#0b1112] px-2.5 py-2 text-[11.5px] text-slate-200 outline-none focus:border-teal-700"
+        />
+        <button
+          type="button"
+          onClick={useThisKey}
+          className="rounded-xl border border-teal-900 bg-teal-700 px-3 py-2 text-[11.5px] font-bold text-teal-50 hover:bg-teal-600"
+        >
+          تشغيل
+        </button>
+      </div>
+      <p className="mt-1.5 text-[10px] leading-5 text-slate-500">
+        المفتاح بيتخزن على جهازك بس، ومش بيتبعت لأي سيرفر بتاعنا.
+      </p>
+    </div>
+  );
 
   return (
     <>
@@ -237,7 +282,6 @@ export default function AssistantChat() {
 
       {/* اللوحة */}
       <div
-        ref={panelRef}
         role="dialog"
         aria-modal="false"
         aria-label="المساعد الرسمي لعلوم"
@@ -260,9 +304,7 @@ export default function AssistantChat() {
           </div>
           <div className="min-w-0">
             <div className="text-sm font-extrabold leading-tight text-slate-100">المساعد الرسمي لعلوم</div>
-            <div className="mt-0.5 truncate text-[11px] text-slate-400">
-              {ownKey ? 'شغّال بمفتاحك الخاص' : 'أسئلة الدراسة والموقع'}
-            </div>
+            <div className="mt-0.5 truncate text-[11px] text-slate-400">أسئلة الدراسة والموقع</div>
           </div>
           <div className="ms-auto flex items-center gap-1">
             {msgs.length > 0 && (
@@ -287,11 +329,9 @@ export default function AssistantChat() {
 
         {/* الرسايل */}
         <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto px-3.5 py-4">
-          {msgs.length === 0 && (
-            <div className="me-auto max-w-[86%] rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-2.5 text-[13px] leading-7 text-slate-200">
-              أهلاً! أنا المساعد الرسمي لعلوم. اسألني في أي حاجة في الدراسة، أو في أي حاجة في الموقع مش واضحة.
-            </div>
-          )}
+          <div className="me-auto max-w-[86%] rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-2.5 text-[13px] leading-7 text-slate-200">
+            أهلاً! أنا المساعد الرسمي لعلوم. اسألني في أي حاجة في الدراسة، أو في أي حاجة في الموقع مش واضحة.
+          </div>
 
           {msgs.map((m) => (
             <div
@@ -319,55 +359,7 @@ export default function AssistantChat() {
             </div>
           )}
 
-          {/* كارت المفتاح / الحد */}
-          {(phase === 'need_key' || phase === 'limit') && (
-            <div className="rounded-2xl border border-amber-700/60 bg-[#1b1607] p-3">
-              <div className="text-[12.5px] font-bold text-amber-400">
-                {phase === 'limit' ? 'الحد اليومي للمفتاح المشترك خلص' : 'المساعد محتاج مفتاح Gemini'}
-              </div>
-              <p className="mt-1 text-[11.5px] leading-6 text-stone-300">
-                {phase === 'limit'
-                  ? 'تقدر تكمّل حالاً بمفتاحك الخاص. المحادثة كلها محفوظة وهتفضل زي ما هي.'
-                  : 'شغّل المساعد بمفتاحك الخاص في دقيقة، وكل حاجة هتشتغل عادي.'}
-              </p>
-              <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11.5px] leading-6 text-stone-300">
-                <li>
-                  افتح{' '}
-                  <a
-                    href="https://aistudio.google.com/apikey"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-teal-300 underline decoration-teal-300/40"
-                  >
-                    aistudio.google.com/apikey
-                  </a>{' '}
-                  وسجّل بحساب جوجل.
-                </li>
-                <li>اضغط «Create API key» وانسخ المفتاح.</li>
-                <li>الصقه هنا وشغّل المساعد تاني.</li>
-              </ol>
-              <div className="mt-2 flex gap-1.5">
-                <input
-                  type="password"
-                  value={keyDraft}
-                  onChange={(e) => setKeyDraft(e.target.value)}
-                  placeholder="الصق المفتاح هنا"
-                  aria-label="مفتاح Gemini"
-                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#0b1112] px-2.5 py-2 text-[11.5px] text-slate-200 outline-none focus:border-teal-700"
-                />
-                <button
-                  type="button"
-                  onClick={useOwnKey}
-                  className="rounded-xl border border-teal-900 bg-teal-700 px-3 py-2 text-[11.5px] font-bold text-teal-50 hover:bg-teal-600"
-                >
-                  تشغيل
-                </button>
-              </div>
-              <p className="mt-1.5 text-[10px] leading-5 text-slate-500">
-                المفتاح بيتخزن على جهازك بس، ومش بيتبعت لسيرفر الموقع.
-              </p>
-            </div>
-          )}
+          {keyCard}
 
           {phase === 'error' && (
             <div className="rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-[11.5px] leading-6 text-red-200">
@@ -383,13 +375,7 @@ export default function AssistantChat() {
               <button
                 key={c}
                 type="button"
-                onClick={() => {
-                  setInput('');
-                  const withUser: Msg[] = [...msgs, { id: uid(), role: 'user', text: c }];
-                  setMsgs(withUser);
-                  saveHistory(withUser);
-                  void ask(c, msgs, ownKey);
-                }}
+                onClick={() => sendChip(c)}
                 className="rounded-full border border-white/10 bg-white/[.03] px-2.5 py-1.5 text-[11.5px] text-slate-300 hover:border-teal-700 hover:text-slate-100"
               >
                 {c}
@@ -429,10 +415,10 @@ export default function AssistantChat() {
             </button>
           </div>
           <div className="mt-1.5 flex items-center justify-center gap-2 text-[10px] text-slate-500">
-            <span>بيجاوب من معلومات الموقع ومن معرفته العلمية · Gemini</span>
+            <span>بيشتغل بمفتاحك · Gemini</span>
             {ownKey && (
               <button type="button" onClick={forgetKey} className="text-slate-400 underline hover:text-slate-200">
-                امسح مفتاحي
+                غيّر المفتاح
               </button>
             )}
           </div>
