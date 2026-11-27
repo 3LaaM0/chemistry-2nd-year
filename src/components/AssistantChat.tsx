@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSavedApiKey, saveApiKey, clearApiKey } from '@/lib/storage';
 import { buildSiteContext, looksLikeSiteQuestion } from '@/lib/assistant/knowledge';
 import { buildGeminiPayload, DEFAULT_MODEL, GEMINI_ENDPOINT, type ChatTurn } from '@/lib/assistant/prompt';
@@ -9,6 +9,83 @@ import { buildGeminiPayload, DEFAULT_MODEL, GEMINI_ENDPOINT, type ChatTurn } fro
 // مفيش أي مفتاح مشترك ولا سيرفر: الطلب بيروح من المتصفح لـ Google مباشرة.
 type Msg = ChatTurn & { id: string; scope?: 'site' | 'study' };
 type Phase = 'idle' | 'need_key' | 'key_limit' | 'key_invalid' | 'error';
+
+// عرض آمن لعلامات بسيطة: **عريض** وقوايم مرقمة/نقطية وسطور جديدة، من غير HTML.
+function renderInline(text: string, keyPrefix: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const re = /\*\*([^*]+)\*\*/g;
+  let last = 0;
+  let i = 0;
+  let m: RegExpExecArray | null = re.exec(text);
+  while (m !== null) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push(
+      <strong key={`${keyPrefix}-b${i}`} className="font-semibold text-white">
+        {m[1]}
+      </strong>
+    );
+    i += 1;
+    last = m.index + m[0].length;
+    m = re.exec(text);
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+function RichText({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+
+  const flush = () => {
+    const cur = list;
+    if (!cur) return;
+    list = null;
+    const cls = `my-1 space-y-0.5 ps-5 ${cur.ordered ? 'list-decimal' : 'list-disc'}`;
+    const items = cur.items.map((it, idx) => <li key={`i${idx}`}>{renderInline(it, `i${idx}`)}</li>);
+    blocks.push(
+      cur.ordered ? (
+        <ol key={`b${blocks.length}`} className={cls}>{items}</ol>
+      ) : (
+        <ul key={`b${blocks.length}`} className={cls}>{items}</ul>
+      )
+    );
+  };
+
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    const ordered = /^\d+[.)]\s+(.*)$/.exec(line);
+    if (ordered) {
+      if (!list || !list.ordered) {
+        flush();
+        list = { ordered: true, items: [] };
+      }
+      list.items.push(ordered[1]);
+      continue;
+    }
+    const bullet = /^[-*•]\s+(.*)$/.exec(line);
+    if (bullet) {
+      if (!list || list.ordered) {
+        flush();
+        list = { ordered: false, items: [] };
+      }
+      list.items.push(bullet[1]);
+      continue;
+    }
+    flush();
+    blocks.push(
+      <p key={`b${blocks.length}`} className="my-1">
+        {renderInline(line, `b${blocks.length}`)}
+      </p>
+    );
+  }
+  flush();
+  return <>{blocks}</>;
+}
+
 
 const HISTORY_KEY = 'science_assistant_history';
 const MODEL = DEFAULT_MODEL;
@@ -342,7 +419,7 @@ export default function AssistantChat() {
                   : 'me-auto max-w-[86%] whitespace-pre-line rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-2.5 text-[13px] leading-7 text-slate-200'
               }
             >
-              {m.text}
+              {m.role === 'assistant' ? <RichText text={m.text} /> : m.text}
               {m.role === 'assistant' && m.scope && (
                 <span className="mt-2 block border-t border-dashed border-white/10 pt-1.5 text-[10.5px] text-teal-300">
                   {m.scope === 'site' ? 'المصدر: معلومات الموقع' : 'إجابة علمية عامة · مش من ملفات الموقع'}
