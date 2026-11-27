@@ -458,6 +458,12 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
                 hr: () => (
                   <hr className="border-slate-200 dark:border-slate-800 my-6" />
                 ),
+                a: ({ href, children }) =>
+                  href === '#hl' ? (
+                    <mark className="doctor-hl">{children}</mark>
+                  ) : (
+                    <a href={href} target="_blank" rel="noreferrer" className="text-cyan-600 dark:text-cyan-400 underline">{children}</a>
+                  ),
                 code: ({ children }) => (
                   <code
                     dir="auto"
@@ -468,7 +474,7 @@ export const LectureViewer: React.FC<LectureViewerProps> = ({
                 ),
               }}
             >
-              {formatScientificMarkdown(markdownContent)}
+              {formatScientificMarkdown(markdownContent).replace(/==([^=\n][^\n]*?)==/g, (_m, t: string) => `[${t.replace(/([\[\]])/g, '\\$1')}](#hl)`)}
             </ReactMarkdown>
           </div>
         )}

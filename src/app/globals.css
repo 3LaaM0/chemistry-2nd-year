@@ -313,3 +313,7 @@ header.sticky { background-color: #ffffff !important; }
 /* Background: flat benzene-ring pattern, hand-drawn style, no gradients */
 html.dark { background-image: url('/bg-dark.svg') !important; background-attachment: fixed; }
 html:not(.dark) { background-image: url('/bg-light.svg') !important; background-attachment: fixed; }
+
+/* Doctor-flagged important points: flat highlighter colour, no gradient */
+mark.doctor-hl { background-color: #fde047; color: #1c1917; padding: 1px 5px; border-radius: 4px; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media print { mark.doctor-hl { background-color: #fde047 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

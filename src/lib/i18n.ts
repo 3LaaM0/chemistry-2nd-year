@@ -84,9 +84,9 @@ export const translations = {
     },
     modes: {
       comprehensive: {
-        title: 'التفريغ الشامل المتكامل (الوثيقة الكاملة 20-30+ صفحة والمسرد في النهاية)',
+        title: 'التفريغ الشامل المتكامل (كل كلام الدكتور وشرحه، قسماً بقسم، وجداول للحفظ والمسرد في النهاية)',
         badge: 'الأشمل • بدون اختصار',
-        desc: 'تفريغ حرفي وشامل لكل 5 دقائق من كلام وشرح الدكتور على مراحل متتالية (20+ صفحة للمحاضرات الطويلة)، يعقبه في النهاية مسرد كامل للتعريفات، المقارنات، تنبيهات الامتحانات، وبنك أسئلة شامل.',
+        desc: 'تفريغ كامل لكل كلام الدكتور وشرحه قسماً بقسم، والطول على قد الشرح بدون حد. تحت كل قسم جداول تساعدك تحفظ اللي فيه، وأي نقطة قال عليها الدكتور "مهم" أو "موضع سؤال" بتظهر مظللة بلون واضح، وفي الآخر مسرد وتنبيهات امتحان وبنك أسئلة.',
       },
       exam_focus: {
         title: 'تركيز الامتحانات والنقاط الهامة',
@@ -188,9 +188,9 @@ export const translations = {
     },
     modes: {
       comprehensive: {
-        title: 'Complete Exhaustive Study Book (Full Detailed Explanation + Final Glossary & Exams)',
+        title: 'Complete Study Book (every word of the lecture, section by section, memory tables, final glossary & exams)',
         badge: 'Most Complete',
-        desc: 'Comprehensive point-by-point transcription of the lecture, ending on final pages with exhaustive definitions glossary, exam alerts, and question bank.',
+        desc: 'Full transcription of everything the doctor says, section by section, as long as the lecture needs. Each section gets memorisation tables, anything the doctor flags as important is highlighted, and it ends with a glossary, exam alerts and a question bank.',
       },
       exam_focus: {
         title: 'Exam Focus & Critical Hints',

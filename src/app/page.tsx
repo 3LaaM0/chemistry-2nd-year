@@ -163,6 +163,14 @@ export default function ChemistryAssistantPage() {
     }
   };
 
+  const handleSelectionChange = (sel: Selection | null) => {
+    setSelection(sel);
+    try {
+      if (sel && sel.deptId && sel.year && sel.trackId && sel.course !== '\u0000') localStorage.setItem('sci_selection', JSON.stringify(sel));
+      else localStorage.removeItem('sci_selection');
+    } catch {}
+  };
+
   const handlePrintPdf = () => {
     window.print();
   };
@@ -197,7 +205,7 @@ export default function ChemistryAssistantPage() {
           <ToolsHome
             lang={lang}
             onOpen={(id) => {
-              if (id === 'lecture') setView(selection && describeSelection(selection, lang) ? 'tool' : 'wizard');
+              if (id === 'lecture') setView('tool');
               else { setActiveTool(id); setView('x'); }
             }}
           />
@@ -231,24 +239,9 @@ export default function ChemistryAssistantPage() {
           />
         ) : (
           <>
-            {(() => {
-              const info = selection ? describeSelection(selection, lang) : null;
-              return (
-                <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-                  <button type="button" onClick={() => { setView('home'); setCurrentSummary(null); }} className="px-3 py-1.5 rounded-full glass-card border border-cyan-500/30 font-bold cursor-pointer text-slate-800 dark:text-slate-100">
-                    {lang === 'ar' ? 'الأدوات' : 'Tools'}
-                  </button>
-                  {info && (
-                    <>
-                      <span className="px-3 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 font-bold text-cyan-900 dark:text-cyan-100 max-w-full truncate">{info.text}</span>
-                      <button type="button" onClick={() => setView('wizard')} className="px-3 py-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 font-bold cursor-pointer text-slate-800 dark:text-slate-100">
-                        {lang === 'ar' ? 'تغيير' : 'Change'}
-                      </button>
-                    </>
-                  )}
-                </div>
-              );
-            })()}
+            <button type="button" data-testid="back-tools" onClick={() => { setView('home'); setCurrentSummary(null); }} className="no-print mb-3 px-4 py-2 rounded-full glass-card border border-cyan-500/30 text-xs font-extrabold cursor-pointer text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              {lang === 'ar' ? '→ العودة للأدوات' : '← Back to tools'}
+            </button>
         {!apiKey ? (
           <div className="engine-connect-section py-4">
             <EngineConnect
@@ -276,7 +269,9 @@ export default function ChemistryAssistantPage() {
             onModelChange={handleModelChange}
             onSummaryGenerated={handleSummaryGenerated}
             lang={lang}
-            courseContext={selection ? describeSelection(selection, lang)?.context : undefined}
+            courseContext={selection && selection.course !== '\u0000' ? describeSelection(selection, lang)?.context : undefined}
+            selection={selection}
+            onSelectionChange={handleSelectionChange}
           />
         )}
           </>

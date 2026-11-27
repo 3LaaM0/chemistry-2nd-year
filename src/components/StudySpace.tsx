@@ -21,6 +21,8 @@ import {
   Atom
 } from 'lucide-react';
 import { SummaryMode, ChemistrySubject, ProcessingState } from '@/types';
+import { CourseStep } from '@/components/CourseStep';
+import type { Selection } from '@/components/SelectionWizard';
 import { compressAudioToMp3 } from '@/lib/audioCompressor';
 import { generateLectureSummary, getMediaDurationSeconds } from '@/lib/geminiApi';
 import { Language, translations } from '@/lib/i18n';
@@ -36,6 +38,8 @@ interface StudySpaceProps {
   onSummaryGenerated: (rawMarkdown: string, fileName: string, mode: SummaryMode, notes?: string) => void;
   lang: Language;
   courseContext?: string;
+  selection: Selection | null;
+  onSelectionChange: (sel: Selection | null) => void;
 }
 
 export const StudySpace: React.FC<StudySpaceProps> = ({
@@ -46,6 +50,8 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
   onSummaryGenerated,
   lang,
   courseContext,
+  selection,
+  onSelectionChange,
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedSubject, setSelectedSubject] = useState<ChemistrySubject | undefined>(undefined);
@@ -101,6 +107,7 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (!courseContext) return;
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileSelect(e.dataTransfer.files[0]);
     }
@@ -328,13 +335,16 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
         </div>
       </div>
 
+      {/* 1b. Step 1: course selection (required before upload) */}
+      <CourseStep lang={lang} selection={selection} onChange={onSelectionChange} />
+
       {/* 2. Drag & Drop File Upload Zone */}
-      <div className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-cyan-500/25 bg-white dark:bg-[#141819] shadow-md dark:shadow-2xl space-y-4 sm:space-y-5 transition-colors duration-300">
+      <div data-testid="upload-card" className={`p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-cyan-500/25 bg-white dark:bg-[#141819] shadow-md dark:shadow-2xl space-y-4 sm:space-y-5 transition-colors duration-300 ${courseContext ? '' : 'opacity-50 pointer-events-none select-none'}`} aria-disabled={!courseContext}>
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 sm:pb-4 gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Atom className="w-5 h-5 text-cyan-500 shrink-0" />
             <h3 className="text-sm sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">
-              {t.uploadHeader}
+              {lang === 'ar' ? 'الخطوة 2: ' : 'Step 2: '}{t.uploadHeader}
             </h3>
           </div>
           <span className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 shrink-0">
@@ -349,7 +359,7 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => { if (courseContext) fileInputRef.current?.click(); }}
           className={`border-2 border-dashed rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-center cursor-pointer transition-all ${
             isDragging
               ? 'border-cyan-400 bg-cyan-500/10 scale-[1.01]'
@@ -361,6 +371,8 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
           <input
             ref={fileInputRef}
             type="file"
+            data-testid="lecture-file"
+            disabled={!courseContext}
             accept="audio/*,video/*,.pdf,.docx,.txt"
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {
@@ -531,7 +543,7 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
       </div>
 
       {/* 3. Vibrant Subjects Selector Cards with Cartoon Icons */}
-      {!courseContext && (
+      {false && (
       <div className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-emerald-500/25 bg-white dark:bg-[#141819] shadow-md dark:shadow-2xl space-y-4 transition-colors duration-300">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -701,7 +713,7 @@ export const StudySpace: React.FC<StudySpaceProps> = ({
         <button
           type="button"
           onClick={handleStartProcessing}
-          disabled={!selectedFile || isCompressing || (processing.stage !== 'idle' && processing.stage !== 'completed' && processing.stage !== 'error')}
+          disabled={!courseContext || !selectedFile || isCompressing || (processing.stage !== 'idle' && processing.stage !== 'completed' && processing.stage !== 'error')}
           className={`w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl sm:rounded-3xl text-sm sm:text-base font-extrabold transition-all shadow-lg sm:shadow-xl flex items-center justify-center gap-2 active:scale-[0.99] ${
             selectedFile && !isCompressing && processing.stage === 'idle'
               ? 'bg-gradient-to-r from-cyan-500 via-emerald-500 to-violet-500 text-white shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:scale-[1.01] cursor-pointer'
