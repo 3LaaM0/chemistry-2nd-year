@@ -10,6 +10,7 @@ import { HistoryDrawer } from '@/components/HistoryDrawer';
 import { ToolsHome } from '@/components/ToolsHome';
 import { SelectionWizard, Selection, describeSelection } from '@/components/SelectionWizard';
 import { QuizTool } from '@/components/tools/QuizTool';
+import { BilingualTool } from '@/components/tools/BilingualTool';
 import { GlossaryTool } from '@/components/tools/GlossaryTool';
 import { LabTool } from '@/components/tools/LabTool';
 import { FlashcardsTool } from '@/components/tools/FlashcardsTool';
@@ -224,7 +225,7 @@ export default function ChemistryAssistantPage() {
                 </div>
               );
               const p = { apiKey, model: selectedModel, lang };
-              return activeTool === 'quiz' ? <QuizTool {...p} /> : activeTool === 'glossary' ? <GlossaryTool {...p} /> : activeTool === 'lab' ? <LabTool {...p} /> : <FlashcardsTool {...p} />;
+              return activeTool === 'quiz' ? <QuizTool {...p} /> : activeTool === 'glossary' ? <GlossaryTool {...p} /> : activeTool === 'lab' ? <LabTool {...p} /> : activeTool === 'bilingual' ? <BilingualTool {...p} /> : <FlashcardsTool {...p} />;
             })()}
           </div>
         ) : view === 'wizard' ? (

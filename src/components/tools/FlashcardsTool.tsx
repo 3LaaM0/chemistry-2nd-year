@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Shuffle } from 'lucide-react';
 import { Language } from '@/lib/i18n';
 import { geminiGenerate, fileToPart, parseJson, friendlyError, printWithTitle, Part } from '@/lib/toolsAi';
@@ -30,6 +30,16 @@ export const FlashcardsTool: React.FC<Props> = ({ apiKey, model, lang }) => {
   const [hard, setHard] = useState<Set<number>>(new Set());
   const [onlyHard, setOnlyHard] = useState(false);
   const [order, setOrder] = useState<number[]>([]);
+
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem('sci_flash') || 'null');
+      if (d?.cards?.length) { setCards(d.cards); setOrder(d.cards.map((_: Card, i: number) => i)); setHard(new Set(d.hard || [])); }
+    } catch { /* ignore */ }
+  }, []);
+  useEffect(() => {
+    if (cards) { try { localStorage.setItem('sci_flash', JSON.stringify({ cards, hard: [...hard] })); } catch { /* full */ } }
+  }, [cards, hard]);
 
   const run = async () => {
     setErr('');
@@ -79,6 +89,8 @@ export const FlashcardsTool: React.FC<Props> = ({ apiKey, model, lang }) => {
                 <PdfButton ar={ar} onClick={() => printWithTitle(ar ? 'بطاقات المراجعة - كلية العلوم' : 'Flashcards')} />
               </div>
             </div>
+            <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden" aria-label="progress"><div className="h-full bg-emerald-500" style={{ width: `${cards.length ? Math.round(((cards.length - hard.size) / cards.length) * 100) : 0}%` }} /></div>
+            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{ar ? `متمكن من ${cards.length - hard.size} من ${cards.length}` : `Confident with ${cards.length - hard.size} of ${cards.length}`}</div>
             {cur >= 0 && (
               <button type="button" data-testid="flashcard" onClick={() => setFlipped((f) => !f)} className={`w-full min-h-[220px] rounded-3xl border-2 p-6 flex flex-col items-center justify-center text-center gap-3 cursor-pointer transition-all ${flipped ? 'bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border-emerald-400' : 'bg-gradient-to-br from-cyan-500/15 to-violet-500/15 border-cyan-400'} ${hard.has(cur) ? 'ring-2 ring-rose-400' : ''}`}>
                 <span className="text-[11px] font-extrabold uppercase text-cyan-700 dark:text-cyan-300">{flipped ? (ar ? 'الإجابة' : 'Answer') : ar ? 'السؤال (اضغط للقلب)' : 'Question (tap to flip)'}</span>

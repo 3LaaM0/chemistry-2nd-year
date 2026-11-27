@@ -18,7 +18,7 @@ export const ToolsHome: React.FC<Props> = ({ lang, onOpen }) => {
   const [dark, setDark] = useState(false);
   React.useEffect(() => { const f = () => setDark(document.documentElement.classList.contains('dark')); f(); const o = new MutationObserver(f); o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); return () => o.disconnect(); }, []);
   const Arrow = ar ? ChevronLeft : ChevronRight;
-  const COL: Record<string, string> = { lecture: '#0f766e', quiz: '#d97706', glossary: '#4f46e5', lab: '#15803d', flashcards: '#e11d48', planner: '#0369a1', pdf2ppt: '#ea580c', img2pdf: '#7c3aed', img2ppt: '#be185d', pdfmerge: '#0f766e', pdfsplit: '#b45309', pdf2img: '#1d4ed8', compress: '#475569' };
+  const COL: Record<string, string> = { lecture: '#0f766e', quiz: '#d97706', glossary: '#4f46e5', lab: '#15803d', flashcards: '#e11d48', bilingual: '#0e7490', planner: '#0369a1', pdf2ppt: '#ea580c', img2pdf: '#7c3aed', img2ppt: '#be185d', pdfmerge: '#0f766e', pdfsplit: '#b45309', pdf2img: '#1d4ed8', compress: '#475569' };
   const card = (tool: ToolDef) => {
     return (
       <button

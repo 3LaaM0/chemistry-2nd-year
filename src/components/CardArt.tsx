@@ -77,6 +77,20 @@ const art: Record<string, React.ReactNode> = {
       <path d="M78 74l-3 15 15-3z" fill={SHADE} transform="translate(6 -6)" />
     </g>
   </>),
+  // Two sheets: Arabic letter and Latin letter, with a calendar tick
+  bilingual: (<>
+    <g className={`${T} group-hover:-rotate-3 origin-bottom`}>
+      <rect x={24} y={14} width={64} height={78} rx={7} fill={W} />
+      <text x={56} y={58} textAnchor="middle" fontSize={34} fill={C} style={font}>ع</text>
+      <rect x={36} y={68} width={40} height={5} rx={2.5} fill={C} opacity={0.35} />
+    </g>
+    <g className={`${T} group-hover:rotate-3 origin-bottom`}>
+      <rect x={74} y={22} width={64} height={78} rx={7} fill={TINT} />
+      <rect x={74} y={22} width={64} height={78} rx={7} fill="none" stroke={W} strokeWidth={3} />
+      <text x={106} y={66} textAnchor="middle" fontSize={34} fill={W} style={font}>A</text>
+      <path d="M92 80l6 6 12-12" fill="none" stroke={W} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  </>),
   // Open book with Aa
   glossary: (<>
     <path d="M80 26C66 16 44 16 28 22v58c16-6 38-6 52 4z" fill={W} className={`${T} origin-right group-hover:-rotate-3`} />

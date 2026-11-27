@@ -81,7 +81,7 @@ export const PlannerTool: React.FC<Props> = ({ lang }) => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1 min-w-[180px] flex-1">
                 <div className="text-sm font-extrabold text-slate-900 dark:text-white" data-testid="progress">{ar ? `خلصت ${doneCount} من ${total}` : `Done ${doneCount} of ${total}`}</div>
-                <div className="h-2 rounded-full bg-slate-300/60 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all" style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
+                <div className="h-2 rounded-full bg-slate-300/60 dark:bg-slate-700 overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }} /></div>
               </div>
               <div className="flex gap-2"><CopyButton ar={ar} getText={plain} /><PdfButton ar={ar} onClick={() => printWithTitle(ar ? 'جدول المذاكرة - كلية العلوم' : 'Study plan')} /></div>
             </div>

@@ -7,11 +7,19 @@ import { geminiGenerate, fileToPart, parseJson, friendlyError, printWithTitle, P
 import { FileOrText, PdfButton, CopyButton, Busy, ErrorBox, ToolTitle, cardCls, inputCls, btnPrimary, btnGhost } from './common';
 
 interface Q {
-  type: 'mcq' | 'tf' | 'term' | 'why';
+  type: 'mcq' | 'tf' | 'term' | 'why' | 'compare' | 'discuss';
   q: string;
   options?: string[];
   answer: number | boolean | string;
   explanation?: string;
+  keyPoints?: string[];
+}
+const OPEN = ['why', 'compare', 'discuss'];
+const norm = (t: string) => t.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function termMatches(typed: string, answer: string): boolean {
+  const t = norm(typed); if (!t) return false;
+  const variants = String(answer).split(/[()\/،,;]|\bor\b|أو/).map(norm).filter(Boolean).concat(norm(answer));
+  return variants.some((v) => v && (t === v || (v.length > 3 && t.includes(v))));
 }
 interface Props { apiKey: string; model: string; lang: Language }
 
@@ -20,6 +28,8 @@ const TYPES = [
   { id: 'tf', ar: 'صح وخطأ', en: 'True / False' },
   { id: 'term', ar: 'مصطلح علمي', en: 'Scientific term' },
   { id: 'why', ar: 'علل', en: 'Explain why (علل)' },
+  { id: 'compare', ar: 'قارن', en: 'Compare (قارن)' },
+  { id: 'discuss', ar: 'تكلم عن', en: 'Discuss (تكلم عن)' },
   { id: 'mix', ar: 'امتحان شامل', en: 'Full exam (mixed)' },
 ];
 
@@ -28,7 +38,7 @@ export function normalizeQuestions(raw: unknown): Q[] {
   if (!Array.isArray(arr)) throw new Error('BAD_JSON');
   const out: Q[] = [];
   for (const x of arr as Record<string, unknown>[]) {
-    const type = (['mcq', 'tf', 'term', 'why'].includes(String(x.type)) ? x.type : 'term') as Q['type'];
+    const type = (['mcq', 'tf', 'term', 'why', 'compare', 'discuss'].includes(String(x.type)) ? x.type : 'term') as Q['type'];
     const q = String(x.q ?? x.question ?? '').trim();
     if (!q) continue;
     if (type === 'mcq') {
@@ -44,7 +54,8 @@ export function normalizeQuestions(raw: unknown): Q[] {
       const a = x.answer === true || String(x.answer).toLowerCase() === 'true' || String(x.answer) === 'صح';
       out.push({ type, q, answer: a, explanation: String(x.explanation ?? '') });
     } else {
-      out.push({ type, q, answer: String(x.answer ?? ''), explanation: String(x.explanation ?? '') });
+      const kp = Array.isArray(x.keyPoints) ? (x.keyPoints as unknown[]).map((k) => String(k).trim()).filter(Boolean) : [];
+      out.push({ type, q, answer: String(x.answer ?? ''), explanation: String(x.explanation ?? ''), ...(kp.length ? { keyPoints: kp } : {}) });
     }
   }
   if (!out.length) throw new Error('BAD_JSON');
@@ -62,25 +73,27 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
   const [qs, setQs] = useState<Q[] | null>(null);
   const [picked, setPicked] = useState<Record<number, number | boolean | 'shown'>>({});
   const [selfMark, setSelfMark] = useState<Record<number, boolean>>({});
+  const [typed, setTyped] = useState<Record<number, string>>({});
+  const [kp, setKp] = useState<Record<number, Record<number, boolean>>>({});
 
   const generate = async () => {
     setErr('');
     if (!text.trim() && !file) { setErr(ar ? 'الصق نص المحاضرة أو ارفع ملف.' : 'Paste text or upload a file.'); return; }
-    setBusy(true); setQs(null); setPicked({}); setSelfMark({});
+    setBusy(true); setQs(null); setPicked({}); setSelfMark({}); setTyped({}); setKp({});
     try {
       const parts: Part[] = [];
       if (file) parts.push(await fileToPart(file, false));
       if (text.trim()) parts.push({ text: `نص المحاضرة:\n${text.trim()}` });
       const typeRule =
         type === 'mix'
-          ? 'اجعل الامتحان شاملاً ومتنوعاً: يضم أسئلة من الأنواع mcq و tf و term و why بنسب متوازنة.'
+          ? 'اجعل الامتحان شاملاً ومتنوعاً: يضم أسئلة من الأنواع mcq و tf و term و why و compare و discuss بنسب متوازنة.'
           : `جميع الأسئلة من النوع "${type}" فقط.`;
       parts.push({
         text: `أنت مُعدّ امتحانات لكلية العلوم. اعتمد فقط على محتوى المحاضرة أعلاه ولا تضف معلومات من خارجه.
 أنشئ ${count} سؤالاً باللغة العربية (مع إبقاء المصطلحات العلمية بالإنجليزية بين قوسين). ${typeRule}
 أرجع JSON فقط على شكل مصفوفة، كل عنصر:
-{"type":"mcq|tf|term|why","q":"نص السؤال","options":["..","..","..",".."] (لـ mcq فقط, 4 اختيارات),"answer": (mcq: رقم الاختيار الصحيح يبدأ من 0 | tf: true أو false | term/why: نص الإجابة النموذجية),"explanation":"شرح قصير للإجابة"}
-نوع term: السؤال يطلب المصطلح العلمي لتعريف معطى. نوع why: سؤال علّل مع إجابة مختصرة.`,
+{"type":"mcq|tf|term|why|compare|discuss","q":"نص السؤال","options":["..","..","..",".."] (لـ mcq فقط, 4 اختيارات),"answer": (mcq: رقم الاختيار الصحيح يبدأ من 0 | tf: true أو false | term/why/compare/discuss: نص الإجابة النموذجية),"keyPoints":["نقطة أساسية 1","نقطة 2"] (لأنواع why و compare و discuss فقط: 2 إلى 6 نقاط تصحيح قصيرة ومستقلة تتوزع عليها الدرجة),"explanation":"شرح قصير للإجابة"}
+نوع term: السؤال يطلب المصطلح العلمي لتعريف معطى. نوع why: سؤال علّل مع إجابة مختصرة. نوع compare: سؤال قارن بين شيئين أو أكثر، والإجابة النموذجية تقارن نقطة مقابل نقطة. نوع discuss: سؤال تكلم عن موضوع من المحاضرة والإجابة النموذجية فقرة مرتبة. في term اجعل الإجابة المصطلح فقط (كلمة أو مصطلح قصير، يفضل بالإنجليزية).`,
       });
       const raw = await geminiGenerate({ apiKey, model, parts, json: true, temperature: 0.4 });
       setQs(normalizeQuestions(parseJson(raw)));
@@ -88,14 +101,21 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
     finally { setBusy(false); }
   };
 
+  const termRight = (q: Q, i: number) => picked[i] === 'shown' && termMatches(typed[i] || '', String(q.answer));
+  const openFrac = (q: Q, i: number) => {
+    if (picked[i] !== 'shown') return 0;
+    if (q.keyPoints?.length) return q.keyPoints.filter((_, k) => kp[i]?.[k]).length / q.keyPoints.length;
+    return selfMark[i] ? 1 : 0;
+  };
   const score = () => {
     if (!qs) return { right: 0, total: 0 };
     let right = 0;
     qs.forEach((q, i) => {
       if (q.type === 'mcq' || q.type === 'tf') { if (picked[i] !== undefined && picked[i] === q.answer) right++; }
-      else if (selfMark[i]) right++;
+      else if (q.type === 'term') { if (termRight(q, i) || selfMark[i]) right++; }
+      else right += openFrac(q, i);
     });
-    return { right, total: qs.length };
+    return { right: Math.round(right * 10) / 10, total: qs.length };
   };
   const answered = qs ? qs.filter((q, i) => (q.type === 'mcq' || q.type === 'tf' ? picked[i] !== undefined : picked[i] === 'shown')).length : 0;
 
@@ -134,7 +154,7 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 ms-2">{ar ? `(جاوبت ${answered})` : `(${answered} answered)`}</span>
               </div>
               <div className="flex gap-2 flex-wrap">
-                <button type="button" className={btnGhost} onClick={() => { setPicked({}); setSelfMark({}); }}><RotateCcw className="w-3.5 h-3.5" />{ar ? 'ابدأ من جديد' : 'Restart'}</button>
+                <button type="button" className={btnGhost} onClick={() => { setPicked({}); setSelfMark({}); setTyped({}); setKp({}); }}><RotateCcw className="w-3.5 h-3.5" />{ar ? 'ابدأ من جديد' : 'Restart'}</button>
                 <CopyButton ar={ar} getText={plain} />
                 <PdfButton ar={ar} onClick={() => printWithTitle(ar ? 'اختبار - كلية العلوم' : 'Quiz - Faculty of Science')} />
               </div>
@@ -166,8 +186,13 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
                       })}
                     </div>
                   )}
-                  {(q.type === 'term' || q.type === 'why') && !done && (
-                    <button type="button" className={btnGhost} onClick={() => setPicked((p) => ({ ...p, [i]: 'shown' }))}>{ar ? 'اظهر الإجابة' : 'Show answer'}</button>
+                  {(q.type === 'term' || OPEN.includes(q.type)) && !done && (
+                    <div className="space-y-2">
+                      {q.type === 'term'
+                        ? <input className={inputCls} value={typed[i] || ''} onChange={(e) => setTyped((t) => ({ ...t, [i]: e.target.value }))} placeholder={ar ? 'اكتب المصطلح' : 'Type the term'} data-testid="term-input" />
+                        : <textarea className={inputCls} rows={3} value={typed[i] || ''} onChange={(e) => setTyped((t) => ({ ...t, [i]: e.target.value }))} placeholder={ar ? 'اكتب إجابتك (اختياري) ثم قارنها بالإجابة النموذجية' : 'Write your answer (optional), then compare with the model answer'} />}
+                      <button type="button" className={btnGhost} onClick={() => setPicked((p) => ({ ...p, [i]: 'shown' }))} data-testid="show-answer">{q.type === 'term' ? (ar ? 'صحّح' : 'Check') : ar ? 'اظهر الإجابة النموذجية' : 'Show model answer'}</button>
+                    </div>
                   )}
                   {done && (
                     <div className="text-xs space-y-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 p-3 text-slate-800 dark:text-slate-100">
@@ -178,8 +203,25 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
                       )}
                       <div><span className="font-extrabold">{ar ? 'الإجابة: ' : 'Answer: '}</span>{answerText(q)}</div>
                       {q.explanation && <div><span className="font-extrabold">{ar ? 'الشرح: ' : 'Explanation: '}</span>{q.explanation}</div>}
-                      {(q.type === 'term' || q.type === 'why') && (
-                        <label className="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" checked={!!selfMark[i]} onChange={(e) => setSelfMark((s) => ({ ...s, [i]: e.target.checked }))} />{ar ? 'جاوبت صح' : 'I got it right'}</label>
+                      {q.type === 'term' && typed[i] && <div className="opacity-80"><span className="font-extrabold">{ar ? 'إجابتك: ' : 'Yours: '}</span>{typed[i]}</div>}
+                      {q.type === 'term' && (
+                        termRight(q, i)
+                          ? <div className="flex items-center gap-1.5 font-extrabold text-emerald-600 dark:text-emerald-300"><CheckCircle2 className="w-4 h-4" />{ar ? 'إجابة صحيحة' : 'Correct'}</div>
+                          : <>
+                              <div className="flex items-center gap-1.5 font-extrabold text-rose-600 dark:text-rose-300"><XCircle className="w-4 h-4" />{ar ? 'مش مطابقة للإجابة' : 'Does not match'}</div>
+                              <label className="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" checked={!!selfMark[i]} onChange={(e) => setSelfMark((s) => ({ ...s, [i]: e.target.checked }))} />{ar ? 'إجابتي صح (بصياغة تانية)' : 'Mine is right (different wording)'}</label>
+                            </>
+                      )}
+                      {OPEN.includes(q.type) && (
+                        q.keyPoints?.length
+                          ? <div className="space-y-1">
+                              <div className="font-extrabold">{ar ? 'علّم على النقاط اللي ذكرتها:' : 'Tick the points you covered:'}</div>
+                              {q.keyPoints.map((k, n) => (
+                                <label key={n} className="flex items-start gap-2 cursor-pointer"><input type="checkbox" className="mt-0.5" checked={!!kp[i]?.[n]} onChange={(e) => setKp((s) => ({ ...s, [i]: { ...(s[i] || {}), [n]: e.target.checked } }))} />{k}</label>
+                              ))}
+                              <div className="font-bold text-cyan-700 dark:text-cyan-300">{ar ? 'درجتك: ' : 'Your mark: '}{Math.round(openFrac(q, i) * 100)}%</div>
+                            </div>
+                          : <label className="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" checked={!!selfMark[i]} onChange={(e) => setSelfMark((s) => ({ ...s, [i]: e.target.checked }))} />{ar ? 'جاوبت صح' : 'I got it right'}</label>
                       )}
                     </div>
                   )}
@@ -195,6 +237,7 @@ export const QuizTool: React.FC<Props> = ({ apiKey, model, lang }) => {
                   <p><strong>{q.q}</strong></p>
                   {q.options && <ul>{q.options.map((o, k) => <li key={k}>{'ABCD'[k]}) {o}</li>)}</ul>}
                   <p>{ar ? 'الإجابة: ' : 'Answer: '}{answerText(q)}</p>
+                  {q.keyPoints && <ul>{q.keyPoints.map((k, n) => <li key={n}>{k}</li>)}</ul>}
                   {q.explanation && <p>{q.explanation}</p>}
                 </li>
               ))}
