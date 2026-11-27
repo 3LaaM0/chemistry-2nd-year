@@ -208,7 +208,7 @@ export default function AssistantChat() {
   return (
     <>
       {/* الزرار العايم */}
-      <div className="fixed bottom-4 end-4 z-[60] flex items-center gap-2 print:hidden" dir="rtl">
+      <div className="fixed bottom-4 end-4 z-[60] flex items-center gap-2 print:hidden sm:bottom-20" dir="rtl">
         {showHint && !open && (
           <span className="hidden sm:inline-block rounded-full border border-white/10 bg-[#0f1416] px-3 py-1.5 text-xs font-semibold text-slate-200 shadow-lg">
             المساعد الرسمي لعلوم
@@ -245,7 +245,7 @@ export default function AssistantChat() {
         className={[
           'fixed z-[60] flex flex-col overflow-hidden border border-white/10 bg-[#0f1416] shadow-[0_24px_60px_rgba(0,0,0,.55)] print:hidden',
           'inset-x-0 bottom-0 h-[86vh] rounded-t-2xl',
-          'sm:inset-x-auto sm:end-4 sm:bottom-[5.5rem] sm:h-[584px] sm:max-h-[calc(100vh-8rem)] sm:w-[382px] sm:rounded-2xl',
+          'sm:inset-x-auto sm:end-4 sm:bottom-[9.5rem] sm:h-[540px] sm:max-h-[calc(100vh-11rem)] sm:w-[382px] sm:rounded-2xl',
           'origin-bottom transition-[transform,opacity] duration-200 ease-out',
           open
             ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
