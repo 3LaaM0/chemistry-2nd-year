@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Shuffle } from 'lucide-react';
 import { Language } from '@/lib/i18n';
 import { geminiGenerate, fileToPart, parseJson, friendlyError, printWithTitle, Part } from '@/lib/toolsAi';
-import { FileOrText, PdfButton, CopyButton, Busy, ErrorBox, ToolTitle, cardCls, inputCls, btnPrimary, btnGhost } from './common';
+import { FileOrText, PdfButton, CopyButton, ErrorBox, ToolTitle, cardCls, inputCls, btnPrimary, btnGhost } from './common';
 
 interface Card { front: string; back: string }
 interface Props { apiKey: string; model: string; lang: Language }
@@ -24,6 +24,8 @@ export const FlashcardsTool: React.FC<Props> = ({ apiKey, model, lang }) => {
   const [count, setCount] = useState(15);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [stage, setStage] = useState('');
+  const [elapsed, setElapsed] = useState(0);
   const [cards, setCards] = useState<Card[] | null>(null);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -41,19 +43,36 @@ export const FlashcardsTool: React.FC<Props> = ({ apiKey, model, lang }) => {
     if (cards) { try { localStorage.setItem('sci_flash', JSON.stringify({ cards, hard: [...hard] })); } catch { /* full */ } }
   }, [cards, hard]);
 
+  useEffect(() => {
+    if (!busy) return;
+    const id = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [busy]);
+
   const run = async () => {
     setErr('');
     if (!text.trim() && !file) { setErr(ar ? 'الصق نص المحاضرة أو ارفع ملف.' : 'Paste text or upload a file.'); return; }
-    setBusy(true); setCards(null);
+    setBusy(true); setCards(null); setErr(''); setElapsed(0);
+    setStage(ar ? 'بجهّز الملف…' : 'Preparing the file…');
     try {
       const parts: Part[] = [];
       if (file) parts.push(await fileToPart(file, false));
+      setStage(ar ? 'بجهّز البطاقات…' : 'Generating cards…');
       if (text.trim()) parts.push({ text: `نص المحاضرة:\n${text.trim()}` });
       parts.push({ text: `أنشئ ${count} بطاقة مراجعة (Flashcards) بالعربية، مع إبقاء المصطلحات العلمية بالإنجليزية بين قوسين، اعتماداً على المحتوى أعلاه فقط.
 أرجع JSON فقط: مصفوفة من {"front":"سؤال أو مصطلح قصير","back":"الإجابة أو التعريف المختصر"}. نوّع بين أسئلة وتعريفات ومقارنات.` });
-      const c = normalizeCards(parseJson(await geminiGenerate({ apiKey, model, parts, json: true, temperature: 0.3 })));
+      const gen = geminiGenerate({ apiKey, model, parts, json: true, temperature: 0.3 });
+      const c = normalizeCards(parseJson(await Promise.race([
+        gen,
+        new Promise<string>((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), 150000)),
+      ])));
       setCards(c); setOrder(c.map((_, i) => i)); setIdx(0); setFlipped(false); setHard(new Set()); setOnlyHard(false);
-    } catch (e) { setErr(friendlyError(e, ar)); } finally { setBusy(false); }
+    } catch (e) {
+      const timedOut = e instanceof Error && e.message === 'TIMEOUT';
+      setErr(timedOut
+        ? (ar ? 'خد وقت أطول من المعتاد فوقفناه. جرّب تاني، ولو الملف كبير جرّب نص أقصر أو عدد بطاقات أقل.' : 'It took longer than expected, so it was stopped. Try again, or use a shorter text or fewer cards if the file is big.')
+        : friendlyError(e, ar));
+    } finally { setBusy(false); setStage(''); }
   };
 
   const visible = cards ? order.filter((i) => !onlyHard || hard.has(i)) : [];
@@ -74,8 +93,20 @@ export const FlashcardsTool: React.FC<Props> = ({ apiKey, model, lang }) => {
           <input type="number" min={5} max={50} className={inputCls} value={count} onChange={(e) => setCount(Math.max(5, Math.min(50, Number(e.target.value) || 15)))} />
         </div>
         <button type="button" className={btnPrimary + ' w-full'} onClick={run} disabled={busy}>{ar ? 'ولّد البطاقات' : 'Generate cards'}</button>
-        {busy && <Busy ar={ar} />}
+        {busy && (
+          <div className="space-y-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-3 py-2.5" role="status" aria-live="polite">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-cyan-800 dark:text-cyan-200">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-cyan-500" />
+              <span>{stage || (ar ? 'جاري التحضير…' : 'Working…')}</span>
+              <span className="ms-auto tabular-nums text-slate-500 dark:text-slate-400">{elapsed}{ar ? ' ث' : 's'}</span>
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">{ar ? 'الوقت بيزيد لحد ما البطاقات تجهز. لو زاد عن دقيقتين ونص هيقف ويقولك جرّب تاني.' : 'The timer runs until the cards are ready. Past two and a half minutes it stops and asks you to retry.'}</div>
+          </div>
+        )}
         {err && <ErrorBox msg={err} />}
+        {err && !busy && (
+          <button type="button" className={btnGhost + ' w-full'} onClick={run}>{ar ? 'جرّب تاني' : 'Try again'}</button>
+        )}
       </div>
       {cards && (
         <>
