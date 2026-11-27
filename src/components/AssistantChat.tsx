@@ -96,7 +96,8 @@ export default function AssistantChat() {
     setBusy(true);
     setPhase('idle');
 
-    const turns: ChatTurn[] = [...history, { role: 'user', text: q }].map((m) => ({
+    const allMsgs: ChatTurn[] = [...history, { role: 'user', text: q }];
+    const turns: ChatTurn[] = allMsgs.map((m) => ({
       role: m.role,
       text: m.text,
     }));
