@@ -134,7 +134,7 @@ export default function AssistantChat() {
       }
 
       setMsgs((prev) => {
-        const next = [...prev, { id: uid(), role: 'assistant' as const, text: answer, scope }];
+        const next: Msg[] = [...prev, { id: uid(), role: 'assistant' as const, text: answer, scope }];
         saveHistory(next);
         return next;
       });
