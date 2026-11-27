@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import AssistantChat from "@/components/AssistantChat";
 
 export const metadata: Metadata = {
   title: "Science",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/favicon.ico" }, { url: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -54,6 +55,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-transparent text-[#0f172a] dark:text-[#f8fafc] antialiased selection:bg-cyan-400/30 selection:text-slate-900 dark:selection:text-white transition-colors duration-300">
         {children}
+        <AssistantChat />
         <Analytics />
       </body>
     </html>
