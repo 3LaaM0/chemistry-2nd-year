@@ -20,7 +20,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   while (m !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     parts.push(
-      <strong key={`${keyPrefix}-b${i}`} className="font-semibold text-white">
+      <strong key={`${keyPrefix}-b${i}`} className="font-semibold text-slate-900 dark:text-white">
         {m[1]}
       </strong>
     );
@@ -278,21 +278,21 @@ export default function AssistantChat() {
             ? 'المفتاح مش مقبول'
             : 'شغّل المساعد بمفتاح Gemini بتاعك'}
       </div>
-      <p className="mt-1 text-[11.5px] leading-6 text-stone-300">
+      <p className="mt-1 text-[11px] leading-6 text-stone-300">
         {phase === 'key_limit'
           ? 'تقدر تحط مفتاح تاني وتكمّل نفس المحادثة من نفس المكان، وكل اللي فات محفوظ.'
           : phase === 'key_invalid'
             ? 'اتأكد إن المفتاح متنسخش كامل، أو اعمل مفتاح جديد من نفس الصفحة.'
             : 'المساعد بيشتغل بمفتاحك انت، وبيتخزن على جهازك بس.'}
       </p>
-      <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11.5px] leading-6 text-stone-300">
+      <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11px] leading-6 text-stone-300">
         <li>
           افتح{' '}
           <a
             href="https://aistudio.google.com/apikey"
             target="_blank"
             rel="noreferrer"
-            className="text-teal-300 underline decoration-teal-300/40"
+            className="text-teal-700 dark:text-teal-300 underline decoration-teal-300/40"
           >
             aistudio.google.com/apikey
           </a>{' '}
@@ -311,12 +311,12 @@ export default function AssistantChat() {
           }}
           placeholder="الصق المفتاح هنا"
           aria-label="مفتاح Gemini"
-          className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#0b1112] px-2.5 py-2 text-[11.5px] text-slate-200 outline-none focus:border-teal-700"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0b1112] px-2.5 py-2 text-[11px] text-slate-700 dark:text-slate-200 outline-none focus:border-teal-700"
         />
         <button
           type="button"
           onClick={useThisKey}
-          className="rounded-xl border border-teal-900 bg-teal-700 px-3 py-2 text-[11.5px] font-bold text-teal-50 hover:bg-teal-600"
+          className="rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-600 dark:bg-teal-700 px-3 py-2 text-[11px] font-bold text-white dark:text-teal-50 hover:bg-teal-500 dark:hover:bg-teal-600"
         >
           تشغيل
         </button>
@@ -332,7 +332,7 @@ export default function AssistantChat() {
       {/* الزرار العايم */}
       <div className="fixed bottom-4 end-4 z-[60] flex items-center gap-2 print:hidden sm:bottom-20" dir="rtl">
         {showHint && !open && (
-          <span className="hidden sm:inline-block rounded-full border border-white/10 bg-[#0f1416] px-3 py-1.5 text-xs font-semibold text-slate-200 shadow-lg">
+          <span className="hidden sm:inline-block rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1416] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-lg">
             المساعد الرسمي لعلوم
           </span>
         )}
@@ -342,7 +342,7 @@ export default function AssistantChat() {
           aria-label="المساعد الرسمي لعلوم"
           aria-expanded={open}
           data-testid="assistant-fab"
-          className="grid h-14 w-14 place-items-center rounded-full border border-teal-900 bg-teal-700 text-teal-50 shadow-[0_10px_24px_rgba(0,0,0,.45)] transition hover:-translate-y-0.5 hover:bg-teal-600 active:translate-y-0"
+          className="grid h-12 w-12 place-items-center rounded-full border border-teal-700 bg-teal-600 text-white shadow-[0_8px_20px_rgba(15,23,42,.22)] transition-colors hover:bg-teal-500 dark:border-teal-900 dark:bg-teal-700 dark:text-teal-50 dark:shadow-[0_10px_24px_rgba(0,0,0,.45)] dark:hover:bg-teal-600"
         >
           {open ? (
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -364,31 +364,31 @@ export default function AssistantChat() {
         aria-label="المساعد الرسمي لعلوم"
         dir="rtl"
         className={[
-          'fixed z-[60] flex flex-col overflow-hidden border border-white/10 bg-[#0f1416] shadow-[0_24px_60px_rgba(0,0,0,.55)] print:hidden',
-          'inset-x-0 bottom-0 h-[86vh] rounded-t-2xl',
-          'sm:inset-x-auto sm:end-4 sm:bottom-[9.5rem] sm:h-[540px] sm:max-h-[calc(100vh-11rem)] sm:w-[382px] sm:rounded-2xl',
-          'origin-bottom transition-[transform,opacity] duration-200 ease-out',
+          'fixed z-[60] flex flex-col overflow-hidden border border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,.18)] print:hidden dark:border-white/10 dark:bg-[#0f1416] dark:shadow-[0_24px_60px_rgba(0,0,0,.55)]',
+          'inset-x-0 bottom-0 h-[72vh] rounded-t-2xl',
+          'sm:inset-x-auto sm:end-4 sm:bottom-[8.75rem] sm:h-[430px] sm:max-h-[calc(100vh-10rem)] sm:w-[330px] sm:rounded-2xl',
+          'origin-bottom transform-gpu will-change-transform [contain:layout_paint] transition-[transform,opacity] duration-200 ease-out',
           open
-            ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
-            : 'pointer-events-none translate-y-3 scale-[.97] opacity-0',
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-2 opacity-0',
         ].join(' ')}
         style={{ transitionTimingFunction: 'cubic-bezier(.2,.8,.2,1)' }}
       >
         {/* الهيدر */}
-        <div className="flex items-center gap-2.5 border-b border-white/10 bg-[#111a1c] px-4 py-3">
-          <div className="grid h-9 w-9 place-items-center rounded-xl border border-teal-900 bg-teal-700 text-sm font-extrabold text-teal-50">
+        <div className="flex items-center gap-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111a1c] px-4 py-3">
+          <div className="grid h-9 w-9 place-items-center rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-600 dark:bg-teal-700 text-sm font-extrabold text-white dark:text-teal-50">
             ع
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-extrabold leading-tight text-slate-100">المساعد الرسمي لعلوم</div>
-            <div className="mt-0.5 truncate text-[11px] text-slate-400">أسئلة الدراسة والموقع</div>
+            <div className="text-sm font-extrabold leading-tight text-slate-800 dark:text-slate-100">المساعد الرسمي لعلوم</div>
+            <div className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">أسئلة الدراسة والموقع</div>
           </div>
           <div className="ms-auto flex items-center gap-1">
             {msgs.length > 0 && (
               <button
                 type="button"
                 onClick={clearChat}
-                className="rounded-lg px-2 py-1 text-[11px] text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                className="rounded-lg px-2 py-1 text-[11px] text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-200"
               >
                 مسح
               </button>
@@ -397,7 +397,7 @@ export default function AssistantChat() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="إغلاق"
-              className="rounded-lg px-2 py-1 text-xl leading-none text-slate-400 hover:bg-white/5 hover:text-slate-200"
+              className="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-200"
             >
               ×
             </button>
@@ -406,7 +406,7 @@ export default function AssistantChat() {
 
         {/* الرسايل */}
         <div ref={bodyRef} className="flex-1 space-y-3 overflow-y-auto px-3.5 py-4">
-          <div className="me-auto max-w-[86%] rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-2.5 text-[13px] leading-7 text-slate-200">
+          <div className="me-auto max-w-[86%] rounded-2xl rounded-ss-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[.04] px-3 py-2 text-[12.5px] leading-6 text-slate-700 dark:text-slate-200">
             أهلاً! أنا المساعد الرسمي لعلوم. اسألني في أي حاجة في الدراسة، أو في أي حاجة في الموقع مش واضحة.
           </div>
 
@@ -415,13 +415,13 @@ export default function AssistantChat() {
               key={m.id}
               className={
                 m.role === 'user'
-                  ? 'ms-auto max-w-[86%] whitespace-pre-line rounded-2xl rounded-se-md border border-teal-900 bg-[#0f3b36] px-3 py-2.5 text-[13px] leading-7 text-cyan-50'
-                  : 'me-auto max-w-[86%] whitespace-pre-line rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-2.5 text-[13px] leading-7 text-slate-200'
+                  ? 'ms-auto max-w-[86%] whitespace-pre-line rounded-2xl rounded-se-md border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-[#0f3b36] px-3 py-2 text-[12.5px] leading-6 text-teal-950 dark:text-cyan-50'
+                  : 'me-auto max-w-[86%] whitespace-pre-line rounded-2xl rounded-ss-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[.04] px-3 py-2 text-[12.5px] leading-6 text-slate-700 dark:text-slate-200'
               }
             >
               {m.role === 'assistant' ? <RichText text={m.text} /> : m.text}
               {m.role === 'assistant' && m.scope && (
-                <span className="mt-2 block border-t border-dashed border-white/10 pt-1.5 text-[10.5px] text-teal-300">
+                <span className="mt-2 block border-t border-dashed border-slate-200 dark:border-white/10 pt-1.5 text-[10.5px] text-teal-700 dark:text-teal-300">
                   {m.scope === 'site' ? 'المصدر: معلومات الموقع' : 'إجابة علمية عامة · مش من ملفات الموقع'}
                 </span>
               )}
@@ -429,17 +429,17 @@ export default function AssistantChat() {
           ))}
 
           {busy && (
-            <div className="me-auto flex items-center gap-1.5 rounded-2xl rounded-ss-md border border-white/10 bg-white/[.04] px-3 py-3">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400 [animation-delay:120ms]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400 [animation-delay:240ms]" />
+            <div className="me-auto flex items-center gap-1.5 rounded-2xl rounded-ss-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[.04] px-3 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500 dark:bg-teal-400" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500 dark:bg-teal-400 [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500 dark:bg-teal-400 [animation-delay:240ms]" />
             </div>
           )}
 
           {keyCard}
 
           {phase === 'error' && (
-            <div className="rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-[11.5px] leading-6 text-red-200">
+            <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-[11px] leading-6 text-red-700 dark:text-red-200">
               حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.
             </div>
           )}
@@ -453,7 +453,7 @@ export default function AssistantChat() {
                 key={c}
                 type="button"
                 onClick={() => sendChip(c)}
-                className="rounded-full border border-white/10 bg-white/[.03] px-2.5 py-1.5 text-[11.5px] text-slate-300 hover:border-teal-700 hover:text-slate-100"
+                className="rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[.03] px-2.5 py-1.5 text-[11px] text-slate-600 dark:text-slate-300 hover:border-teal-700 hover:text-slate-800 dark:text-slate-100"
               >
                 {c}
               </button>
@@ -462,7 +462,7 @@ export default function AssistantChat() {
         )}
 
         {/* الإدخال */}
-        <div className="border-t border-white/10 bg-[#111a1c] px-3 py-2.5">
+        <div className="border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111a1c] px-3 py-2.5">
           <div className="flex items-end gap-2">
             <textarea
               ref={inputRef}
@@ -477,14 +477,14 @@ export default function AssistantChat() {
               rows={1}
               placeholder="اكتب سؤالك..."
               aria-label="سؤالك"
-              className="h-10 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-[#0b1112] px-2.5 py-2 text-[12.5px] text-slate-200 outline-none focus:border-teal-700"
+              className="h-10 min-w-0 flex-1 resize-none rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#0b1112] px-2.5 py-2 text-[12.5px] text-slate-700 dark:text-slate-200 outline-none focus:border-teal-700"
             />
             <button
               type="button"
               onClick={send}
               disabled={busy || !input.trim()}
               aria-label="إرسال"
-              className="grid h-10 w-10 place-items-center rounded-xl border border-teal-900 bg-teal-700 text-teal-50 transition hover:bg-teal-600 disabled:opacity-40"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-teal-200 dark:border-teal-900 bg-teal-600 dark:bg-teal-700 text-white dark:text-teal-50 transition hover:bg-teal-500 dark:hover:bg-teal-600 disabled:opacity-40"
             >
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-8-8-4z" />
@@ -494,7 +494,7 @@ export default function AssistantChat() {
           <div className="mt-1.5 flex items-center justify-center gap-2 text-[10px] text-slate-500">
             <span>بيشتغل بمفتاحك · Gemini</span>
             {ownKey && (
-              <button type="button" onClick={forgetKey} className="text-slate-400 underline hover:text-slate-200">
+              <button type="button" onClick={forgetKey} className="text-slate-500 dark:text-slate-400 underline hover:text-slate-900 dark:hover:text-slate-200">
                 غيّر المفتاح
               </button>
             )}
