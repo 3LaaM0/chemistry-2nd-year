@@ -270,22 +270,22 @@ export default function AssistantChat() {
   };
 
   const keyCard = (phase === 'need_key' || phase === 'key_limit' || phase === 'key_invalid') && (
-    <div className="rounded-2xl border border-amber-700/60 bg-[#1b1607] p-3">
-      <div className="text-[12.5px] font-bold text-amber-400">
+    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-700/60 dark:bg-[#1b1607]">
+      <div className="text-[12.5px] font-bold text-amber-700 dark:text-amber-400">
         {phase === 'key_limit'
           ? 'مفتاحك وصل لحد الاستخدام'
           : phase === 'key_invalid'
             ? 'المفتاح مش مقبول'
             : 'شغّل المساعد بمفتاح Gemini بتاعك'}
       </div>
-      <p className="mt-1 text-[11px] leading-6 text-stone-300">
+      <p className="mt-1 text-[11px] leading-6 text-stone-700 dark:text-stone-300">
         {phase === 'key_limit'
           ? 'تقدر تحط مفتاح تاني وتكمّل نفس المحادثة من نفس المكان، وكل اللي فات محفوظ.'
           : phase === 'key_invalid'
             ? 'اتأكد إن المفتاح متنسخش كامل، أو اعمل مفتاح جديد من نفس الصفحة.'
             : 'المساعد بيشتغل بمفتاحك انت، وبيتخزن على جهازك بس.'}
       </p>
-      <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11px] leading-6 text-stone-300">
+      <ol className="mt-2 list-decimal space-y-0.5 ps-4 text-[11px] leading-6 text-stone-700 dark:text-stone-300">
         <li>
           افتح{' '}
           <a
